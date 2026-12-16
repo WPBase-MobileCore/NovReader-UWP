@@ -11,6 +11,15 @@ namespace NovReader.Views
     /// <summary>设置页：阅读偏好、缓存与数据管理、关于。</summary>
     public sealed partial class SettingsPage : Page
     {
+        private async void CheckUpdates(object sender, RoutedEventArgs args)
+        {
+            var button = (Button)sender;
+            button.IsEnabled = false;
+            UpdateStatus.Text = "正在检查更新…";
+            try { UpdateStatus.Text = await MobileCore.Updates.StoreUpdates.CheckAsync(); }
+            finally { button.IsEnabled = true; }
+        }
+
         // 初始为 true：Slider 的 Minimum 大于 0，InitializeComponent 期间值会从 0 被拉到最小值并触发 ValueChanged，
         // 不拦住的话一打开设置页就会把字号、行距、页边距全部改成最小值并保存。LoadControls 结束时才放开。
         private bool _suppress = true;
@@ -265,7 +274,10 @@ namespace NovReader.Views
                                   + " 章，目录 " + AppState.TocCache.MemoryCount + " 本";
             var version = Windows.ApplicationModel.Package.Current.Id.Version;
             AboutText.Text = "版本 " + version.Major + "." + version.Minor + "." + version.Build + "." + version.Revision
-                + " · 目标设备 Lumia 950 / Windows 10 Mobile";
+                + " · " + Windows.ApplicationModel.Package.Current.Id.Architecture
+                + (Services.Legado.Js.LegadoJs.BackendFactory == null
+                    ? " · 此架构可用普通书源，本地 JavaScript 扩展仅支持 ARM32。"
+                    : " · 书源脚本按需加载 ARM32 扩展。");
             var images = await AppState.ComicImageCache.StatsAsync();
             CacheCountText.Text += "；漫画图片 " + images.Count + " 张（" + (images.Bytes / 1048576.0).ToString("0.0") + " MB）";
         }

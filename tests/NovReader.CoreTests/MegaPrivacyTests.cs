@@ -15,7 +15,18 @@ namespace NovReader.Tests
 
         public static IEnumerable<TestCase> Cases()
         {
-            yield return new TestCase("Mega 隐私", "默认关闭且缺少令牌时不能分享", delegate
+            yield return new TestCase("NovReader 深链", "仅匹配同名同作者并拒绝外部指令", delegate
+            {
+                var id = BookLink.Id("合成书名", "合成作者");
+                var link = "novreader://book/" + id;
+                TestSuite.Equal(id, BookLink.Parse(new Uri(link)), "解析合法本地链接");
+                TestSuite.Require(BookLink.Id("合成书名", "另一作者") != id, "作者应参与本地匹配");
+                TestSuite.Require(BookLink.Parse(new Uri(link + "?command=open")) == null, "拒绝附加参数");
+                TestSuite.Require(BookLink.Parse(new Uri("novreader://book/https%3A%2F%2Fexample.org")) == null, "拒绝书源 URL");
+                TestSuite.Require(BookLink.Parse(new Uri("novreader://other/" + id)) == null, "拒绝其他主机");
+                TestSuite.Contains(BookLink.Message("合成书名", "合成作者"), link, "分享文本携带匿名链接");
+            });
+            yield return new TestCase("MobileCore 隐私", "默认关闭且缺少令牌时不能分享", delegate
             {
                 var adapter = new MegaNovReaderAdapter(new MegaNovReaderOptions());
                 TestSuite.Require(!adapter.CanShare, "默认应关闭");
@@ -25,7 +36,7 @@ namespace NovReader.Tests
                 }, "关闭时应拒绝注册");
             });
 
-            yield return new TestCase("Mega 隐私", "书籍注册只包含公开最小字段且 audience=self", delegate
+            yield return new TestCase("MobileCore 隐私", "书籍注册只包含公开最小字段且 audience=self", delegate
             {
                 var adapter = new MegaNovReaderAdapter(new MegaNovReaderOptions
                 {
@@ -46,7 +57,7 @@ namespace NovReader.Tests
                 TestSuite.NotContains(json, "local_path", "不包含本地路径");
             });
 
-            yield return new TestCase("Mega 隐私", "未显式选择的短书摘被拒绝", delegate
+            yield return new TestCase("MobileCore 隐私", "未显式选择的短书摘被拒绝", delegate
             {
                 var adapter = new MegaNovReaderAdapter(new MegaNovReaderOptions
                 {
@@ -60,7 +71,7 @@ namespace NovReader.Tests
                 }, "书摘必须由 UI 显式选择");
             });
 
-            yield return new TestCase("Mega 隐私", "阅读活动不包含进度、设备或书源凭据", delegate
+            yield return new TestCase("MobileCore 隐私", "阅读活动不包含进度、设备或书源凭据", delegate
             {
                 var adapter = new MegaNovReaderAdapter(new MegaNovReaderOptions
                 {
@@ -78,7 +89,7 @@ namespace NovReader.Tests
                 TestSuite.NotContains(json, "local_path", "不包含本地路径");
             });
 
-            yield return new TestCase("Mega 隐私", "深链转义书籍 ID 且不自动执行动作", delegate
+            yield return new TestCase("MobileCore 隐私", "深链转义书籍 ID 且不自动执行动作", delegate
             {
                 var adapter = new MegaNovReaderAdapter(new MegaNovReaderOptions());
                 TestSuite.Equal("novreader://book/..%2Fbook%201", adapter.CreateBookDeepLink("../book 1"), "深链 ID 转义");

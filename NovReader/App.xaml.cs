@@ -27,6 +27,9 @@ namespace NovReader
                 return System.IO.Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "js-native.log");
             };
             HttpFetcher.BinaryDiagnostics = NovReader.Services.Legado.Js.JscBackend.TraceStage;
+            // These optional DLLs are ARM32-only. Never probe them on x86/x64.
+            if (Windows.ApplicationModel.Package.Current.Id.Architecture !=
+                Windows.System.ProcessorArchitecture.Arm) return;
             NativeImageFetcher.CertificatePathProvider = delegate
             {
                 return System.IO.Path.Combine(Windows.ApplicationModel.Package.Current.InstalledLocation.Path, "Assets", "cacert.pem");
@@ -34,7 +37,7 @@ namespace NovReader
             HttpFetcher.BinaryFallback = NativeImageFetcher.FetchAsync;
 
             // JS 引擎：手机上有 JsBridge.dll（JavaScriptCore）就用原生后端；
-            // x64 调试机没有这个 DLL，JS 规则按“不可用”处理（测试台里用 Jint 验证）。
+            // 即使在 ARM32，组件加载失败时也保留普通书源和本地阅读。
             NovReader.Services.Legado.Js.LegadoJs.BackendFactory = delegate
             {
                 return NovReader.Services.Legado.Js.JscBackend.IsAvailable
@@ -50,6 +53,35 @@ namespace NovReader
 
         protected override void OnLaunched(LaunchActivatedEventArgs e)
         {
+            ShowReader(e.Arguments);
+        }
+
+        protected override async void OnActivated(IActivatedEventArgs args)
+        {
+            var protocol = args as ProtocolActivatedEventArgs;
+            if (protocol == null) { base.OnActivated(args); return; }
+            ShowReader("");
+            try
+            {
+                string id = Mega.BookLink.Parse(protocol.Uri);
+                if (id == null) return;
+                await AppState.EnsureLoadedAsync();
+                var match = System.Linq.Enumerable.FirstOrDefault(AppState.Shelf,
+                    book => Mega.BookLink.Id(book.Name, book.Author) == id);
+                if (match == null)
+                {
+                    await Dialogs.ShowAsync(new ContentDialog { Title = "书架中没有这本书",
+                        Content = "可在搜索页按书名查找。此链接不包含书源。", PrimaryButtonText = "知道了" });
+                    return;
+                }
+                if (await Dialogs.ConfirmAsync("查看书架中的书？", match.Name, "查看详情") &&
+                    AppState.Shelf.Contains(match)) Views.BookDetailPage.OpenShelf(match);
+            }
+            catch (Exception) { AppState.Log("未能打开书籍链接。"); }
+        }
+
+        private void ShowReader(string arguments)
+        {
             var rootFrame = Window.Current.Content as Frame;
             if (rootFrame == null)
             {
@@ -64,7 +96,7 @@ namespace NovReader
 
             if (rootFrame.Content == null)
             {
-                rootFrame.Navigate(typeof(MainPage), e.Arguments, new SuppressNavigationTransitionInfo());
+                rootFrame.Navigate(typeof(MainPage), arguments, new SuppressNavigationTransitionInfo());
             }
 
             Window.Current.Activate();

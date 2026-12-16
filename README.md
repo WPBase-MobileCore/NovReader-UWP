@@ -1,6 +1,14 @@
-# MobileCore Read（原 NovReader）
+# NovReader
 
-面向 **Windows 10 Mobile ARM32** 的原生 C#/XAML 小说与漫画阅读器。应用实现了部分 Legado（阅读）书源规则，并通过随包携带的 JavaScriptCore 原生桥在手机本地执行书源脚本。
+## 1.0.12.4 · 内部候选
+
+最低系统 10.0.10240.0，C# 7.3。已在 Windows 主机生成 ARM32、x86 的 .NET Native Release 包。10240、10586、14393、15063、15254 均待对应设备验证，以下历史发布记录不代表本次构建的验证结果。
+
+书籍详情可主动分享书名、作者和本地书目链接。novreader://book/ 只匹配当前设备的书架，需确认才能打开，链接不包含书源或阅读进度。x86 采用托管网络请求，未提供 ARM 专有的 JavaScript 书源引擎。请在真机验证导入、搜索、阅读、返回和断网缓存。
+
+可手动通过 MobileCore 查询兼容的更新，确认后交由商店处理。无需登录。查询仅使用当前包的身份、发布者、版本、架构、系统版本及更新通道。正式分发仍需原发布者签名、设备验收和商店审核。
+
+面向 **Windows 10 Mobile ARM32 和桌面 x86** 的原生 C#/XAML 小说与漫画阅读器。应用实现了部分 Legado（阅读）书源规则，并通过随包携带的 JavaScriptCore 原生桥在手机本地执行书源脚本。
 
 ## 当前功能
 
@@ -30,7 +38,7 @@
 | `NovReader/NovReader.csproj` | UWP 应用工程 |
 | `NovReader/Services/Legado/` | 规则、请求、书源与 JSC 托管桥 |
 | `NovReader/Views/` | 书架、搜索、阅读、书源和设置界面 |
-| `tests/NovReader.CoreTests/` | 公开离线规则、引擎 E2E 与 Mega 隐私测试 |
+| `tests/NovReader.CoreTests/` | 公开离线规则、引擎 E2E 与 MobileCore 隐私测试 |
 | `JsBridge/` | JavaScriptCore / 原生网络桥源码与开发机构建脚本 |
 | `HANDOFF.md` | 历史构建、部署与问题定位记录 |
 
@@ -55,7 +63,7 @@ $msbuild = 'C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\MSBuil
 dotnet run --project tests/NovReader.CoreTests/NovReader.CoreTests.csproj -c Release
 ```
 
-测试使用合成 fixture 覆盖 Legado JSON/JSONPath、CSS/Jsoup/XPath、URL/HTML、GBK 解码、组合搜索、搜索→详情→目录→正文、分页，以及 Mega adapter 默认关闭和敏感数据排除。
+测试使用合成 fixture 覆盖 Legado JSON/JSONPath、CSS/Jsoup/XPath、URL/HTML、GBK 解码、组合搜索、搜索→详情→目录→正文、分页，以及 MobileCore adapter 默认关闭和敏感数据排除。
 
 ## 获取与限制
 

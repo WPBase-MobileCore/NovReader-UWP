@@ -38,7 +38,7 @@ namespace NovReader.Services
         /// <summary>最近一次操作的说明文本，供“调试”页展示。</summary>
         public static List<string> DebugLog { get; private set; }
 
-        private static bool _loaded;
+        private static Task _loading;
         private static readonly object _gate = new object();
 
         static AppState()
@@ -68,12 +68,17 @@ namespace NovReader.Services
         }
 
         /// <summary>首次进入时加载本地数据；重复调用只会加载一次。</summary>
-        public static async Task EnsureLoadedAsync()
+        public static Task EnsureLoadedAsync()
         {
             lock (_gate)
             {
-                if (_loaded) return;
+                if (_loading == null || _loading.IsFaulted || _loading.IsCanceled) _loading = LoadAsync();
+                return _loading;
             }
+        }
+
+        private static async Task LoadAsync()
+        {
 
             var sources = await SourceStore.LoadAsync();
             Sources.Clear();
@@ -88,7 +93,6 @@ namespace NovReader.Services
             CopyTransfer(settings, Transfer);
             await HealthStore.LoadAsync(Health);
 
-            lock (_gate) { _loaded = true; }
 
             Log("载入本地数据：书源 " + Sources.Count + " 个，书架 " + Shelf.Count + " 本。");
         }
