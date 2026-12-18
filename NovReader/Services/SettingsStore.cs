@@ -57,7 +57,16 @@ namespace NovReader.Services
             return settings;
         }
 
+        private readonly System.Threading.SemaphoreSlim _writes = new System.Threading.SemaphoreSlim(1, 1);
+
         public async Task SaveAsync(ReadingSettings settings)
+        {
+            await _writes.WaitAsync();
+            try { await WriteAsync(settings); }
+            finally { _writes.Release(); }
+        }
+
+        private static async Task WriteAsync(ReadingSettings settings)
         {
             var root = JsonValue.NewObject();
             root.Add("fontSize", NumOf(settings.FontSize));
@@ -81,8 +90,11 @@ namespace NovReader.Services
             root.Add("exportFormat", NumOf((int)settings.ExportFormat));
             root.Add("exportEncoding", NumOf((int)settings.ExportEncoding));
 
-            var file = await ApplicationData.Current.LocalFolder.CreateFileAsync(FileName, CreationCollisionOption.ReplaceExisting);
+            // Keep the last readable settings if a suspended write never completes.
+            var file = await ApplicationData.Current.LocalFolder.CreateFileAsync(
+                FileName + ".pending", CreationCollisionOption.ReplaceExisting);
             await FileIO.WriteTextAsync(file, root.ToJson());
+            await file.RenameAsync(FileName, NameCollisionOption.ReplaceExisting);
         }
 
         private static double Clamp(double value, double min, double max)

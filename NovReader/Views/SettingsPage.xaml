@@ -152,10 +152,12 @@
             <!-- ==================== 关于 ==================== -->
             <TextBlock Text="关于" Style="{StaticResource SectionTextStyle}"/>
             <TextBlock Text="NovReader" Style="{StaticResource BodyTextStyle}" FontWeight="SemiBold"/>
+            <Button Content="重新打开初始设置" Style="{StaticResource SecondaryButtonStyle}" Margin="0,8,0,0"
+                    HorizontalAlignment="Stretch" Click="OpenSetup"/>
             <Button Content="检查更新" Style="{StaticResource SecondaryButtonStyle}" Margin="0,8,0,0"
                     HorizontalAlignment="Stretch" Click="CheckUpdates"/>
             <TextBlock x:Name="UpdateStatus" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap"
-                       Text="通过 MobileCore Store 检查兼容版本，无需登录。"/>
+                       Text="通过 MobileCore Store 稳定通道检查兼容版本，无需登录。"/>
             <TextBlock x:Name="AboutText" Margin="0,4,0,0" Style="{StaticResource CaptionTextStyle}"
                        TextWrapping="Wrap"/>
             <TextBlock Margin="0,8,0,0" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap"

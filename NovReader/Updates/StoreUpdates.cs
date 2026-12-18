@@ -4,6 +4,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Windows.ApplicationModel;
+using Windows.Foundation.Metadata;
 using Windows.Data.Json;
 using Windows.System;
 using Windows.System.Profile;
@@ -60,7 +61,8 @@ namespace MobileCore.Updates
             var request = new JsonObject
             {
                 ["systemVersion"] = JsonValue.CreateStringValue(system.ToString()),
-                ["channel"] = JsonValue.CreateStringValue("Beta"),
+                ["channel"] = JsonValue.CreateStringValue(UpdateCandidate.Channel),
+                ["deviceFamily"] = JsonValue.CreateStringValue(AnalyticsInfo.VersionInfo.DeviceFamily),
                 ["installedPackages"] = new JsonArray { current }
             };
             using (var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
@@ -74,9 +76,7 @@ namespace MobileCore.Updates
                 {
                     var entry = value.GetObject();
                     var package = entry.GetNamedObject("package");
-                    var channel = entry.GetNamedString("channel", "Stable");
-                    if (!String.Equals(channel, "Stable", StringComparison.OrdinalIgnoreCase) &&
-                        !String.Equals(channel, "Beta", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!UpdateCandidate.AcceptsChannel(entry.GetNamedString("channel", ""))) continue;
                     if (entry.GetNamedString("identityName") != id.Name ||
                         entry.GetNamedString("latestVersion") != package.GetNamedString("version")) continue;
                     var candidate = new UpdateCandidate
@@ -103,7 +103,8 @@ namespace MobileCore.Updates
             try
             {
                 var uri = new Uri("mobilecore://store/update/" + slug);
-                if (await Launcher.QueryUriSupportAsync(uri, LaunchQuerySupportType.Uri) == LaunchQuerySupportStatus.Available &&
+                if ((!ApiInformation.IsMethodPresent("Windows.System.Launcher", "QueryUriSupportAsync", 2) ||
+                     await Launcher.QueryUriSupportAsync(uri, LaunchQuerySupportType.Uri) == LaunchQuerySupportStatus.Available) &&
                     await Launcher.LaunchUriAsync(uri)) return true;
             }
             catch (Exception) { /* No registered Store or launch unavailable. */ }

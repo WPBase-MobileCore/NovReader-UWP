@@ -63,6 +63,7 @@ namespace NovReader
             ThemeManager.Apply(AppState.Settings.AppTheme);
             Navigate("shelf");
             RefreshHeader();
+            if (Nav.Frame.Content == this) OpenSetup(false);
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -99,6 +100,7 @@ namespace NovReader
         /// </summary>
         public bool HandleBack()
         {
+            if (_setup?.HandleBack() == true) return true;
             if (ShellSplit.IsPaneOpen && ShellSplit.DisplayMode != SplitViewDisplayMode.Inline)
             {
                 ShellSplit.IsPaneOpen = false;

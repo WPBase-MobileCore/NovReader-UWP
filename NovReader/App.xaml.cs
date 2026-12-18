@@ -65,6 +65,7 @@ namespace NovReader
             {
                 string id = Mega.BookLink.Parse(protocol.Uri);
                 if (id == null) return;
+                MainPage.Current?.OpeningBook();
                 await AppState.EnsureLoadedAsync();
                 var match = System.Linq.Enumerable.FirstOrDefault(AppState.Shelf,
                     book => Mega.BookLink.Id(book.Name, book.Author) == id);

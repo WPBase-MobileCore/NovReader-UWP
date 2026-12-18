@@ -11,6 +11,9 @@ namespace NovReader.Views
     /// <summary>设置页：阅读偏好、缓存与数据管理、关于。</summary>
     public sealed partial class SettingsPage : Page
     {
+        private void OpenSetup(object sender, RoutedEventArgs args) => MainPage.Current?.OpenSetup(true);
+        internal void ReloadSetupChoices() => LoadControls();
+
         private async void CheckUpdates(object sender, RoutedEventArgs args)
         {
             var button = (Button)sender;

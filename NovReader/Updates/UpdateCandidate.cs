@@ -6,6 +6,10 @@ namespace MobileCore.Updates
     // Validate catalog metadata locally. Only the Store can acquire and verify the actual APPX.
     internal sealed class UpdateCandidate
     {
+        internal const string Channel = "Stable";
+        internal static bool AcceptsChannel(string reported) =>
+            String.Equals(reported, Channel, StringComparison.OrdinalIgnoreCase);
+
         internal string Slug, Identity, Publisher, Architecture, VersionText, Minimum, Maximum, Signature;
 
         internal bool Matches(string identity, string publisher, string architecture, Version installed, Version system)
