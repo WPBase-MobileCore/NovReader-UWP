@@ -15,7 +15,7 @@ namespace MobileCore.Updates
     // Anonymous, user-initiated check. No account, device identifier, source list or other app data.
     internal static class StoreUpdates
     {
-        private const string Endpoint = "https://api.mobilecore.win/api/v1/updates/check";
+        private static string Endpoint => MegaApp.Sdk.Uwp.ServiceDirectory.Current.Origin(MegaApp.Sdk.Uwp.MobileService.Updates) + "/api/v1/updates/check";
         private static int _busy;
 
         internal static async Task<string> CheckAsync()
@@ -23,6 +23,7 @@ namespace MobileCore.Updates
             if (Interlocked.Exchange(ref _busy, 1) != 0) return "正在检查更新…";
             try
             {
+                _ = MegaApp.Sdk.Uwp.ServiceDirectory.RefreshAsync();
                 var update = await FindAsync();
                 if (update == null) return "商店暂无适合此设备的更新。";
                 var dialog = new ContentDialog

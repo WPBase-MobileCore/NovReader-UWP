@@ -21,13 +21,15 @@
     <Compile Include="MainPage.Setup.cs" />
     <Compile Include="Sdk\SetupPage.cs" />
     <Compile Include="Sdk\SetupVersion.cs" />
+    <Compile Include="Updates\ServiceDirectory.cs" />
     <Compile Include="Updates\StoreUpdates.cs" />
     <Compile Include="Updates\UpdateCandidate.cs" />
+    <Compile Include="TilePicker.cs" />
     <Compile Include="App.xaml.cs"><DependentUpon>App.xaml</DependentUpon></Compile>
     <Compile Include="MainPage.xaml.cs"><DependentUpon>MainPage.xaml</DependentUpon></Compile>
     <Compile Include="Models\BookSource.cs" />
     <Compile Include="Mega\MegaNovReaderAdapter.cs" />
-    <Compile Include="Mega\BookLink.cs" />
+    <Compile Include="Mega\BookLink.cs" /><Compile Include="Mega\BookShare.cs" />
     <Compile Include="Models\Book.cs" />
     <Compile Include="Models\Chapter.cs" />
     <Compile Include="Models\ShelfBook.cs" />

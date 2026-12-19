@@ -4,7 +4,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Windows.UI.Core;
-using Windows.ApplicationModel.DataTransfer;
+
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Media.Imaging;
@@ -60,44 +60,14 @@ namespace NovReader.Views
             Nav.ToLogged(typeof(BookDetailPage), _pending);
         }
 
-        private DataTransferManager _sharing;
-        private string _pendingShare;
-
         private void ShareBook(object sender, RoutedEventArgs args)
         {
-            if (_book == null || String.IsNullOrEmpty(_book.Name)) return;
-            try
-            {
-                ReleaseShare();
-                _pendingShare = Mega.BookLink.Message(_book.Name, _book.Author);
-                _sharing = DataTransferManager.GetForCurrentView();
-                _sharing.DataRequested += SendBook;
-                DataTransferManager.ShowShareUI();
-            }
-            catch (Exception) { ReleaseShare(); TransferStatusText.Text = "系统分享当前不可用。"; }
-        }
-
-        private void SendBook(DataTransferManager sender, DataRequestedEventArgs args)
-        {
-            try
-            {
-                if (_pendingShare == null) return;
-                args.Request.Data.Properties.Title = "NovReader · 分享书籍";
-                args.Request.Data.SetText(_pendingShare);
-            }
-            finally { ReleaseShare(); }
-        }
-
-        private void ReleaseShare()
-        {
-            if (_sharing != null) _sharing.DataRequested -= SendBook;
-            _sharing = null;
-            _pendingShare = null;
+            Mega.BookShare.Show(_book?.Name, _book?.Author);
         }
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {
-            ReleaseShare();
+            Mega.BookShare.Cancel();
             base.OnNavigatedFrom(e);
         }
 

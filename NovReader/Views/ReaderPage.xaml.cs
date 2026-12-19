@@ -102,8 +102,14 @@ namespace NovReader.Views
             if (!_leaving) UpdateKeepAwake();
         }
 
+        private void ShareBook_Click(object sender, RoutedEventArgs args)
+        {
+            Mega.BookShare.Show(_book?.Name, _book?.Author);
+        }
+
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {
+            Mega.BookShare.Cancel();
             base.OnNavigatedFrom(e);
             CloseImageZoom();
             // 章节还在加载时离开：不要用新章节号配旧的滚动位置覆盖进度

@@ -43,6 +43,7 @@
                             AutomationProperties.Name="更多阅读功能" ToolTipService.ToolTip="更多">
                         <Button.Flyout>
                             <MenuFlyout>
+                                <MenuFlyoutItem Text="分享书籍" Click="ShareBook_Click"/>
                                 <MenuFlyoutItem Text="添加书签" Click="AddBookmark_Click"/>
                                 <MenuFlyoutItem Text="书签与笔记" Click="ShowBookmarks_Click"/>
                                 <MenuFlyoutItem Text="查找本章文字" Click="ShowFind_Click"/>

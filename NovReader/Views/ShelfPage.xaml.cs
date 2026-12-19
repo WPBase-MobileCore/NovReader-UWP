@@ -28,6 +28,7 @@ namespace NovReader.Views
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {
+            Mega.BookShare.Cancel();
             base.OnNavigatedFrom(e);
             AppState.Shelf.CollectionChanged -= Shelf_CollectionChanged;
         }
@@ -117,6 +118,9 @@ namespace NovReader.Views
             };
             menu.Items.Add(read);
             menu.Items.Add(detail);
+            var share = new MenuFlyoutItem { Text = "分享书籍" };
+            share.Click += delegate { Mega.BookShare.Show(item.Name, item.Author); };
+            menu.Items.Add(share);
             menu.Items.Add(new MenuFlyoutSeparator());
             menu.Items.Add(remove);
             menu.ShowAt(anchor);

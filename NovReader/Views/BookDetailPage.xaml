@@ -56,10 +56,10 @@
                         <TextBlock x:Name="TransferStatusText" Margin="0,12,0,0" TextWrapping="Wrap"
                                    Style="{StaticResource CaptionTextStyle}"/>
 
-                        <Button Content="分享书名与作者" Style="{StaticResource SecondaryButtonStyle}"
+                        <Button Content="分享书籍 · Social / 其他应用" Style="{StaticResource SecondaryButtonStyle}"
                                 Click="ShareBook" HorizontalAlignment="Stretch" Margin="0,12,0,0"/>
                         <TextBlock Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" Margin="0,4,0,0"
-                                   Text="通过系统分享发送书名、作者和书架链接，不含书源、书摘或阅读进度。"/>
+                                   Text="在系统分享中选新版 Social，预览书卡后发布或私信。只分享书名、作者和本机书架链接。"/>
                         <TextBlock Text="简介" Style="{StaticResource SectionTextStyle}"/>
                         <TextBlock x:Name="IntroText" Style="{StaticResource BodyTextStyle}"
                                    Foreground="{StaticResource TextSecondaryBrush}"/>
