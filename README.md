@@ -47,7 +47,7 @@ $msbuild = 'C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\MSBuil
 
 ## 获取与限制
 
-从 [GitHub Releases](https://github.com/Jimmyxiao2009/NovReader-UWP/releases) 获取安装 ZIP，信任其中的公开开发证书，并安装所需 **ARM** 框架依赖后再安装主包。不要使用缺少手机运行时依赖的 Debug 包替代 Release ARM 包。
+从 [GitHub Releases](https://github.com/WPBase-MobileCore/NovReader-UWP/releases) 获取安装 ZIP，信任其中的公开开发证书，并安装所需 **ARM** 框架依赖后再安装主包。不要使用缺少手机运行时依赖的 Debug 包替代 Release ARM 包。
 
 尚未完整实现书源登录/验证码、JS 上下文隔离与超时、WebP/AVIF 软件解码、本地 TXT/EPUB 导入、正文 TTS 或 WebDAV 同步；EPUB 导出不代表支持 EPUB 阅读。外部书源可能失效，脚本和图片格式也可能超出当前兼容范围。
 
@@ -58,7 +58,7 @@ $msbuild = 'C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\MSBuil
 浏览书源、阅读小说或漫画，并管理书架和阅读设置。
 
 - [贡献指南](CONTRIBUTING.md)
-- [MobileCore 开放 API 与客户端指南](https://github.com/WindowsPhoneBase/MobileCore-Docs-Public)
+- [MobileCore 开放 API 与客户端指南](https://github.com/WPBase-MobileCore/MobileCore-Docs-Public)
 
 ## 许可证
 
