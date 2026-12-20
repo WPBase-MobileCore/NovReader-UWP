@@ -52,3 +52,10 @@ $msbuild = 'C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\MSBuil
 尚未完整实现书源登录/验证码、JS 上下文隔离与超时、WebP/AVIF 软件解码、本地 TXT/EPUB 导入、正文 TTS 或 WebDAV 同步；EPUB 导出不代表支持 EPUB 阅读。外部书源可能失效，脚本和图片格式也可能超出当前兼容范围。
 
 2026-11-01 的更新已检查 ARM32 包、签名、依赖和图标；本轮未重新进行手机阅读、缩放或查找交互验收。
+
+## 维护与开发者资料
+
+浏览书源、阅读小说或漫画，并管理书架和阅读设置。
+
+- [贡献指南](CONTRIBUTING.md)
+- [MobileCore 开放 API 与客户端指南](https://github.com/WindowsPhoneBase/MobileCore-Docs-Public)
