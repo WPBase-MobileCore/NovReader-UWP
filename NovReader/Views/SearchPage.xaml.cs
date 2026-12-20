@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Windows.UI.Core;
@@ -206,6 +207,63 @@ namespace NovReader.Views
         }
 
         // ---------------------------------------------------------------- 搜索
+
+        internal async Task OpenSharedAsync(string title, string sourceId)
+        {
+            Clear_Click(null, null);
+            KeywordBox.Text = title;
+            ScopeBox.SelectedIndex = 0;
+            int generation = _generation;
+            var template = Mega.PublicSources.Resolve(sourceId);
+            if (template != null)
+            {
+                var local = AppState.Sources.FirstOrDefault(s => (s.Url ?? "").TrimEnd('/') == template.Url);
+                if (local == null && AppState.FindSource(template.Name) == null)
+                {
+                    var confirmed = await Dialogs.ConfirmAsync("导入公开书源并搜索？",
+                        template.Name + "（" + template.Url + "）\n将使用本机内置规则搜索《" + title +
+                        "》。不会从链接下载规则或脚本。", "导入并搜索", "仅填写书名");
+                    if (!confirmed || generation != _generation || !IsCurrent()) return;
+                    if (AppState.MergeSources(new[] { template }) == 1)
+                    {
+                        try { await AppState.SaveSourcesAsync(); local = template; }
+                        catch (Exception)
+                        {
+                            AppState.Sources.Remove(template);
+                            SetStatus("书源保存失败。可使用已有书源搜索。");
+                            return;
+                        }
+                    }
+                }
+                if (generation != _generation || !IsCurrent()) return;
+                if (local != null && Mega.PublicSources.Identify(local) == sourceId)
+                {
+                    // Reuse its local identity, but never execute a downloaded
+                    // expression as a consequence of an external activation.
+                    template.Name = local.Name;
+                    ScopeBox.SelectedIndex = 1;
+                    SourceBox.SelectedItem = local;
+                    _keyword = title;
+                    _single = true;
+                    _page = _arrival = _hitCount = 0;
+                    await RunSearchAsync(new List<BookSource> { template }, 1);
+                    if (generation + 1 != _generation || !IsCurrent() || _page == 0) return;
+                    var matches = _all.Where(item => string.Equals(item.Book.Name.Trim(), title,
+                        StringComparison.OrdinalIgnoreCase) && Mega.PublicSources.SameOrigin(item.Book.Url, template)).ToArray();
+                    if (matches.Length == 1) BookDetailPage.Open(matches[0].Book, template);
+                    else if (matches.Length == 0) SetStatus("当前书源没有精确匹配，请尝试其他书源。");
+                    return;
+                }
+            }
+            // Unknown or disabled sources never silently cause a search across
+            // private providers. The user decides whether to send a query.
+            if (CountUsable() > 0 && await Dialogs.ConfirmAsync("按书名搜索？",
+                (sourceId == null ? "" : "无法安全使用指定书源。\n") +
+                "将在本机已启用的书源中搜索《" + title + "》。", "搜索", "仅填写书名") &&
+                generation == _generation && IsCurrent()) StartSearch(title);
+        }
+
+        private bool IsCurrent() => Nav.Frame.Content == MainPage.Current && Frame?.Content == this;
 
         private async void StartSearch(string raw)
         {

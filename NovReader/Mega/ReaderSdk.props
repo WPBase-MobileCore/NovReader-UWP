@@ -1,0 +1,18 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Use the same SDK sources as Social. Do not duplicate the reader's setup or update code. -->
+  <PropertyGroup>
+    <MobileCoreSdkSource Condition="'$(MobileCoreSdkSource)' == ''">$(MSBuildThisFileDirectory)..\..\..\MobileCore-SDK\src\Clients\MegaApp.Sdk.Uwp</MobileCoreSdkSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <Compile Include="$(MobileCoreSdkSource)\OAuth*.cs;$(MobileCoreSdkSource)\IOAuth*.cs;$(MobileCoreSdkSource)\AccountCenter.cs;$(MobileCoreSdkSource)\MegaApiModels.cs;$(MobileCoreSdkSource)\MegaClient*.cs;$(MobileCoreSdkSource)\MobileCoreClient*.cs;$(MobileCoreSdkSource)\*ServiceEndpoints.cs;$(MobileCoreSdkSource)\ActivityUploadQueue.cs;$(MobileCoreSdkSource)\SyncClient.cs;$(MobileCoreSdkSource)\AppSharing.cs">
+      <Link>Sdk\%(Filename)%(Extension)</Link>
+    </Compile>
+    <Compile Include="$(MobileCoreSdkSource)\ServiceDirectory.cs"><Link>Sdk\ServiceDirectory.cs</Link></Compile>
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'UAP'">
+    <Compile Include="$(MobileCoreSdkSource)\WindowsMegaApiTransport.cs;$(MobileCoreSdkSource)\WindowsOAuthBrowserLauncher.cs;$(MobileCoreSdkSource)\PasswordVault*.cs;$(MobileCoreSdkSource)\ActivityRealtime*.cs">
+      <Link>Sdk\%(Filename)%(Extension)</Link>
+    </Compile>
+  </ItemGroup>
+</Project>

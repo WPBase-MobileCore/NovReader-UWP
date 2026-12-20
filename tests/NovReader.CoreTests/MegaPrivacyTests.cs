@@ -24,7 +24,43 @@ namespace NovReader.Tests
                 TestSuite.Require(BookLink.Parse(new Uri(link + "?command=open")) == null, "拒绝附加参数");
                 TestSuite.Require(BookLink.Parse(new Uri("novreader://book/https%3A%2F%2Fexample.org")) == null, "拒绝书源 URL");
                 TestSuite.Require(BookLink.Parse(new Uri("novreader://other/" + id)) == null, "拒绝其他主机");
-                TestSuite.Contains(BookLink.Message("合成书名", "合成作者"), link, "分享文本携带匿名链接");
+                var message = BookLink.Message("合成书名", "合成作者");
+                string source;
+                TestSuite.Equal("合成书名", BookLink.ParseSearch(new Uri(message.Split('\n')[2]), out source), "搜索链接");
+                TestSuite.Require(source == null, "默认无书源");
+            });
+            yield return new TestCase("MobileCore 隐私", "活动和书卡只可携带已知公开目录标识", delegate
+            {
+                foreach (var provider in PublicSources.Catalog())
+                {
+                    var id = PublicSources.Identify(provider);
+                    TestSuite.Require(id != null && id.Length == 64 && PublicSources.Resolve(id).Url == provider.Url, "双向映射");
+                    var request = ReadingRequest.Create("查找 A+B & C", provider, false);
+                    TestSuite.Require(request.Payload.Count == 1 && request.DeviceId == null, "默认仅书名");
+                    var optedIn = ReadingRequest.Create("查找 A+B & C", provider, true);
+                    TestSuite.Require(optedIn.Payload.Count == 2 && (string)optedIn.Payload["source_id"] == id, "显式附带公开标识");
+                    TestSuite.NotContains(Newtonsoft.Json.JsonConvert.SerializeObject(optedIn), provider.Url, "不透露网址");
+                    var text = BookLink.Message("查找 A+B & C", "", id);
+                    string parsed;
+                    TestSuite.Equal("查找 A+B & C", BookLink.ParseSearch(new Uri(text.Split('\n')[2]), out parsed), "标题编码");
+                    TestSuite.Equal(id, parsed, "公开标识往返");
+                    provider.Header = "Authorization: Bearer private";
+                    TestSuite.Require(PublicSources.Identify(provider) == null, "拒绝认证书源");
+                    provider.Header = "";
+                    provider.Content.Content = "@js:unsafe";
+                    TestSuite.Require(PublicSources.Identify(provider) == null, "拒绝脚本");
+                }
+            });
+            yield return new TestCase("MobileCore 隐私", "拒绝来源指令和伪造书名", delegate
+            {
+                foreach (var query in new[] { "A&title=B", "A&url=http://example.org", "A#fragment",
+                    "https%3A%2F%2Fexample.org", "%0A", "A&source_id=%20", "%257B%257Bjs", "A&script=1" })
+                {
+                    string source;
+                    TestSuite.Require(BookLink.ParseSearch(new Uri("novreader://search?title=" + query), out source) == null, "拒绝非法链接");
+                }
+                TestSuite.Require(ReadingRequest.Create("https://private.invalid/path", null, true) == null, "拒绝 URL");
+                TestSuite.Require(ReadingRequest.Create(new string('A', 121), null, false) == null, "拒绝超长标题");
             });
             yield return new TestCase("MobileCore 隐私", "默认关闭且缺少令牌时不能分享", delegate
             {

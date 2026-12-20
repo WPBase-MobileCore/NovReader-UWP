@@ -21,7 +21,9 @@
     <Compile Include="MainPage.Setup.cs" />
     <Compile Include="Sdk\SetupPage.cs" />
     <Compile Include="Sdk\SetupVersion.cs" />
-    <Compile Include="Updates\ServiceDirectory.cs" />
+    <Compile Include="Mega\ReadingActivity.cs" />
+    <Compile Include="Mega\ReadingRequest.cs" />
+    <Compile Include="Mega\PublicSources.cs" />
     <Compile Include="Updates\StoreUpdates.cs" />
     <Compile Include="Updates\UpdateCandidate.cs" />
     <Compile Include="TilePicker.cs" />
@@ -116,6 +118,7 @@
     <!-- The legacy XAML toolchain targets 10240 and does not need the 14393 SDK. -->
     <RedirectionTarget>8.2</RedirectionTarget>
   </PropertyGroup>
+  <Import Project="Mega\ReaderSdk.props" />
   <ItemGroup><PackageReference Include="Microsoft.NETCore.UniversalWindowsPlatform" Version="5.4.7" /></ItemGroup>
   <PropertyGroup Condition=" '$(VisualStudioVersion)' == '' or '$(VisualStudioVersion)' &lt; '14.0' "><VisualStudioVersion>14.0</VisualStudioVersion></PropertyGroup>
   <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\8.2\Microsoft.Windows.UI.Xaml.CSharp.targets" />

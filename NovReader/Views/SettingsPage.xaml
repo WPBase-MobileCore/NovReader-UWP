@@ -7,6 +7,28 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="12,0,12,24" MaxWidth="640" HorizontalAlignment="Stretch">
 
+            <TextBlock Text="MobileCore 阅读活动" Style="{StaticResource SectionTextStyle}" Margin="0,12,0,8"/>
+            <TextBlock Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap"
+                       Text="默认关闭。开启后仅在前台阅读时发送书名和活动时间。不会发送章节、进度、正文、书源地址或凭据。"/>
+            <TextBlock x:Name="ReadingStatus" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" Margin="0,6,0,4"/>
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="ReaderLogin" Content="连接账号" Click="ReaderLoginClick"/>
+                <Button x:Name="ReaderRefresh" Content="刷新" Margin="8,0,0,0" Click="ReaderRefreshClick"/>
+                <Button Content="账号隐私" Margin="8,0,0,0" Click="ReaderPrivacyClick"/>
+            </StackPanel>
+            <StackPanel x:Name="ReadingOptions" Visibility="Collapsed">
+                <ComboBox x:Name="ReaderAudience" Header="活动可见范围" HorizontalAlignment="Stretch" SelectedIndex="0">
+                    <ComboBoxItem Content="仅自己"/>
+                    <ComboBoxItem Content="好友"/>
+                    <ComboBoxItem Content="公开"/>
+                </ComboBox>
+                <CheckBox x:Name="ReaderSource" Content="阅读活动附带当前公开书源标识"/>
+                <TextBlock Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap"
+                           Text="仅限内置公开目录。其他书源自动省略。分享书卡时可另行选择。"/>
+                <Button x:Name="ReaderApply" Content="开启阅读活动" Click="ReaderApplyClick" Margin="0,6,0,0"/>
+            </StackPanel>
+            <Button x:Name="ReaderOff" Content="关闭本机阅读活动" Click="ReaderOffClick" Visibility="Collapsed" Margin="0,6,0,0"/>
+
             <!-- ==================== 外观 ==================== -->
             <TextBlock Text="外观" Style="{StaticResource SectionTextStyle}" Margin="0,12,0,8"/>
             <TextBlock Text="应用主题" Style="{StaticResource CaptionTextStyle}"/>

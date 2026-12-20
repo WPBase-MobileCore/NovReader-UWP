@@ -109,6 +109,7 @@
             <AppBarButton Icon="Save" Label="导出 JSON" Click="Export_Click"/>
             <AppBarButton x:Name="DeleteButton" Icon="Delete" Label="删除选中" Click="Delete_Click"/>
             <CommandBar.SecondaryCommands>
+                <AppBarButton Label="添加公开书源" Click="AddPublic_Click"/>
                 <AppBarButton Label="添加示例书源" Click="AddSample_Click"/>
                 <AppBarButton Label="重新载入" Click="Reload_Click"/>
             </CommandBar.SecondaryCommands>

@@ -35,6 +35,13 @@ namespace NovReader.Views
         public SettingsPage()
         {
             InitializeComponent();
+            Loaded += async (s, e) =>
+            {
+                Mega.ReadingActivity.Changed += ReaderState;
+                ReaderState();
+                await Mega.ReadingActivity.RefreshAsync();
+            };
+            Unloaded += (s, e) => Mega.ReadingActivity.Changed -= ReaderState;
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -43,6 +50,57 @@ namespace NovReader.Views
             LoadControls();
             RefreshStats();
         }
+
+        private void ReaderState()
+        {
+            var privacy = Mega.ReadingActivity.Privacy;
+            var busy = Mega.ReadingActivity.Busy;
+            var enabled = Mega.ReadingActivity.Enabled;
+            ReaderLogin.Content = Mega.ReadingActivity.Connected ? "断开账号" : "连接账号";
+            ReadingStatus.Text = busy ? "正在确认账号和阅读权限…" : Mega.ReadingActivity.Status;
+            ReaderLogin.IsEnabled = ReaderRefresh.IsEnabled = !busy;
+            ReadingOptions.Visibility = privacy?.Account.ActivitySharingEnabled == true ? Visibility.Visible : Visibility.Collapsed;
+            ReaderApply.IsEnabled = ReaderAudience.IsEnabled = ReaderSource.IsEnabled = !busy;
+            ReaderApply.Content = enabled ? "保存阅读活动设置" : "开启阅读活动";
+            ReaderOff.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+            if (busy) return;
+            var audience = privacy?.Find(Mega.ReadingRequest.Type)?.Audience;
+            ReaderAudience.SelectedIndex = !enabled ? 0 : audience == "friends" ? 1 : audience == "public" ? 2 : 0;
+            ReaderSource.IsChecked = Mega.ReadingActivity.IncludeSource;
+        }
+
+        private async void ReaderLoginClick(object sender, RoutedEventArgs e)
+        {
+            if (Mega.ReadingActivity.Connected) await Mega.ReadingActivity.DisconnectAsync();
+            else await Mega.ReadingActivity.ConnectAsync();
+        }
+
+        private async void ReaderRefreshClick(object sender, RoutedEventArgs e) => await Mega.ReadingActivity.RefreshAsync();
+
+        private async void ReaderPrivacyClick(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var origin = MegaApp.Sdk.Uwp.ServiceDirectory.Current.Origin(MegaApp.Sdk.Uwp.MobileService.Identity);
+                if (!await Windows.System.Launcher.LaunchUriAsync(new Uri(origin + "/account/privacy#apps")))
+                    ReadingStatus.Text = "无法打开浏览器，请重试。";
+            }
+            catch (Exception) { ReadingStatus.Text = "无法打开浏览器，请重试。"; }
+        }
+
+        private async void ReaderApplyClick(object sender, RoutedEventArgs e)
+        {
+            var index = ReaderAudience.SelectedIndex;
+            var audience = index == 1 ? "friends" : index == 2 ? "public" : "self";
+            var source = ReaderSource.IsChecked == true;
+            if (await Dialogs.ConfirmAsync("开启阅读活动？",
+                "书名和活动时间" + (source ? "以及可识别的公开书源标识" : "") +
+                (index == 1 ? "将对好友可见。" : index == 2 ? "将公开显示。" : "将仅自己可见。") +
+                "此范围适用于该账号的 NovReader 活动。", "确认"))
+                await Mega.ReadingActivity.EnableAsync(audience, source);
+        }
+
+        private void ReaderOffClick(object sender, RoutedEventArgs e) => Mega.ReadingActivity.TurnOff();
 
         private void LoadControls()
         {

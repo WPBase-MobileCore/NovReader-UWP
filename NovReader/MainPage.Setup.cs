@@ -84,7 +84,7 @@ namespace NovReader
         private static Task AccountOptions(SetupSection section)
         {
             section.Text("无需账号即可阅读。书架、书源和阅读进度保存在本机，不会随账号设置上传。");
-            section.Text("在书架、阅读菜单或详情点“分享书籍”，选择 Social 可预览书卡。分享内容只有书名、作者和书目链接。");
+            section.Text("在书架、阅读菜单或详情点“分享书籍”，选择 Social 可预览书卡。默认仅分享书名、作者和搜索链接，可单独附带公开书源标识。阅读活动须在「设置」中另行开启。");
             section.Action("管理 MobileCore 账号", () => OpenAccount("/account"));
             section.Action("账号隐私与应用授权", () => OpenAccount("/account/privacy#apps"));
             section.Text("账号设置在系统浏览器中打开。你可以直接点“完成”进入书架。");

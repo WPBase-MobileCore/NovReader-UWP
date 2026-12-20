@@ -187,6 +187,38 @@ namespace NovReader.Views
             return sb.ToString();
         }
 
+        private async void AddPublic_Click(object sender, RoutedEventArgs e)
+        {
+            var list = new ListView { SelectionMode = ListViewSelectionMode.Single, MaxHeight = 310 };
+            foreach (var source in Mega.PublicSources.Catalog())
+                list.Items.Add(new ListViewItem { Content = source.Name + " · " + new Uri(source.Url).Host, Tag = source });
+            var dialog = new ContentDialog { Title = "添加公开书源", Content = list, PrimaryButtonText = "添加",
+                SecondaryButtonText = "取消", IsPrimaryButtonEnabled = false };
+            list.SelectionChanged += (s, args) => dialog.IsPrimaryButtonEnabled = list.SelectedItem != null;
+            if (await Dialogs.ShowAsync(dialog) != ContentDialogResult.Primary) return;
+            var chosen = (list.SelectedItem as ListViewItem)?.Tag as BookSource;
+            if (chosen == null) return;
+            foreach (var item in AppState.Sources)
+            {
+                if (item.Name != chosen.Name && (item.Url ?? "").TrimEnd('/') != chosen.Url) continue;
+                SetSourceStatus("已有同名或同站点的书源，已保留原设置。");
+                return;
+            }
+            AppState.Sources.Add(chosen);
+            try
+            {
+                await AppState.SaveSourcesAsync();
+                SetSourceStatus("已加入 " + chosen.Name + "，可在搜索页查找书籍。");
+            }
+            catch (Exception)
+            {
+                AppState.Sources.Remove(chosen);
+                SetSourceStatus("保存失败，请检查设备存储后重试。");
+            }
+            ApplyFilter();
+            RefreshShellHeader();
+        }
+
         private async void AddSample_Click(object sender, RoutedEventArgs e)
         {
             int added = AppState.MergeSources(LocalTestSite.SampleSources());

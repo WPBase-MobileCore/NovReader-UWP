@@ -62,7 +62,7 @@ namespace NovReader.Views
 
         private void ShareBook(object sender, RoutedEventArgs args)
         {
-            Mega.BookShare.Show(_book?.Name, _book?.Author);
+            Mega.BookShare.Show(_book?.Name, _book?.Author, _source);
         }
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)

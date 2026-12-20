@@ -1,6 +1,7 @@
 <Directives xmlns="http://schemas.microsoft.com/netfx/2013/01/metadata">
   <Application>
     <Assembly Name="NovReader">
+      <Namespace Name="MegaApp.Sdk.Uwp" Dynamic="Required All" />
       <!-- These properties are reached by the bookmark ListView's XAML bindings. -->
       <Type Name="NovReader.Models.ReadingBookmark" Dynamic="Required Public" />
     </Assembly>

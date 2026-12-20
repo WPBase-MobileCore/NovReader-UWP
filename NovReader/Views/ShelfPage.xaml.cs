@@ -119,7 +119,7 @@ namespace NovReader.Views
             menu.Items.Add(read);
             menu.Items.Add(detail);
             var share = new MenuFlyoutItem { Text = "分享书籍" };
-            share.Click += delegate { Mega.BookShare.Show(item.Name, item.Author); };
+            share.Click += delegate { Mega.BookShare.Show(item.Name, item.Author, AppState.FindSource(item.SourceName)); };
             menu.Items.Add(share);
             menu.Items.Add(new MenuFlyoutSeparator());
             menu.Items.Add(remove);

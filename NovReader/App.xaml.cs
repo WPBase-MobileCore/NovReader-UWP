@@ -63,6 +63,18 @@ namespace NovReader
             ShowReader("");
             try
             {
+                if (Mega.ReadingActivity.IsCallback(protocol.Uri))
+                {
+                    await Mega.ReadingActivity.CompleteAsync(protocol.Uri);
+                    return;
+                }
+                string sourceId;
+                var title = Mega.BookLink.ParseSearch(protocol.Uri, out sourceId);
+                if (title != null && MainPage.Current != null)
+                {
+                    await MainPage.Current.OpenSharedBookAsync(title, sourceId);
+                    return;
+                }
                 string id = Mega.BookLink.Parse(protocol.Uri);
                 if (id == null) return;
                 MainPage.Current?.OpeningBook();

@@ -54,6 +54,10 @@ namespace NovReader.Views
         {
             base.OnNavigatedTo(e);
             _leaving = false;
+            _rendered = false;
+            Window.Current.VisibilityChanged += ReadingVisibilityChanged;
+            Application.Current.Suspending += ReadingSuspending;
+            Application.Current.Resuming += ReadingResuming;
 
             AppState.Log("进入阅读器");
 
@@ -104,11 +108,36 @@ namespace NovReader.Views
 
         private void ShareBook_Click(object sender, RoutedEventArgs args)
         {
-            Mega.BookShare.Show(_book?.Name, _book?.Author);
+            Mega.BookShare.Show(_book?.Name, _book?.Author, _source);
+        }
+
+        private bool _rendered;
+
+        private void ReadingVisibilityChanged(object sender, Windows.UI.Core.VisibilityChangedEventArgs args)
+        {
+            if (!args.Visible) _ = Mega.ReadingActivity.Stop();
+            else ReadingResuming(null, null);
+        }
+
+        private void ReadingResuming(object sender, object args)
+        {
+            if (_rendered && !_leaving && Nav.Frame.Content == this)
+                Mega.ReadingActivity.Show(_book.Name, _source);
+        }
+
+        private async void ReadingSuspending(object sender, Windows.ApplicationModel.SuspendingEventArgs args)
+        {
+            var delay = args.SuspendingOperation.GetDeferral();
+            try { await Task.WhenAny(Mega.ReadingActivity.Stop(), Task.Delay(1700)); }
+            finally { delay.Complete(); }
         }
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {
+            Window.Current.VisibilityChanged -= ReadingVisibilityChanged;
+            Application.Current.Suspending -= ReadingSuspending;
+            Application.Current.Resuming -= ReadingResuming;
+            _ = Mega.ReadingActivity.Stop();
             Mega.BookShare.Cancel();
             base.OnNavigatedFrom(e);
             CloseImageZoom();
@@ -319,6 +348,9 @@ namespace NovReader.Views
             if (scrollRatio > 0) ScrollToRatio(scrollRatio);
             else ScrollToTop();
             SaveProgress(scrollRatio);
+            _rendered = !string.IsNullOrWhiteSpace(_currentContent);
+            if (_rendered) ReadingResuming(null, null);
+            else _ = Mega.ReadingActivity.Stop();
 
             // 后台预取相邻章节，翻页时就能直接命中缓存，不用再等
             PrefetchAround(index);
@@ -1158,6 +1190,8 @@ namespace NovReader.Views
 
         private void ShowError(string message)
         {
+            _rendered = false;
+            _ = Mega.ReadingActivity.Stop();
             ErrorText.Text = message;
             ErrorPanel.Visibility = Visibility.Visible;
         }

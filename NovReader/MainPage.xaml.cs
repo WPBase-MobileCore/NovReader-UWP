@@ -61,7 +61,7 @@ namespace NovReader
 
             await AppState.EnsureLoadedAsync();
             ThemeManager.Apply(AppState.Settings.AppTheme);
-            Navigate("shelf");
+            if (ContentFrame.Content == null) Navigate("shelf");
             RefreshHeader();
             if (Nav.Frame.Content == this) OpenSetup(false);
         }
@@ -112,6 +112,17 @@ namespace NovReader
                 return true;
             }
             return false;
+        }
+
+        internal async System.Threading.Tasks.Task OpenSharedBookAsync(string title, string sourceId)
+        {
+            OpeningBook();
+            await AppState.EnsureLoadedAsync();
+            while (Nav.Frame.Content != this && Nav.Frame.CanGoBack) Nav.Frame.GoBack();
+            if (Nav.Frame.Content != this) return;
+            Navigate("search");
+            var search = ContentFrame.Content as SearchPage;
+            if (search != null) await search.OpenSharedAsync(title, sourceId);
         }
 
         private NavItem Find(string key)
