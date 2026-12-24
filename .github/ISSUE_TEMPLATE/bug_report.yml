@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a reproducible problem with synthetic data only.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include book-source credentials, downloaded books, certificates or personal data.
+  - type: input
+    id: version
+    attributes:
+      label: App, OS and device
+      description: Include package version, Windows build, phone model and ARM package type.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result and redacted logs
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Book source type, operation, export format, dependencies and upgrade details.

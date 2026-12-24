@@ -1,5 +1,7 @@
 # NovReader
 
+[![CI](https://github.com/WPBase-MobileCore/NovReader-UWP/actions/workflows/ci.yml/badge.svg)](https://github.com/WPBase-MobileCore/NovReader-UWP/actions/workflows/ci.yml)
+
 面向 **Windows 10 Mobile ARM32** 的原生 C#/XAML 小说与漫画阅读器。应用实现了部分 Legado（阅读）书源规则，并通过随包携带的 JavaScriptCore 原生桥在手机本地执行书源脚本。
 
 ## 当前功能
@@ -45,6 +47,10 @@ $msbuild = 'C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\MSBuil
 
 输出位于 `NovReader/AppPackages/`；此命令生成的包尚需使用 Publisher 为 `CN=NovReader` 的开发证书签名。`JsBridge/build-arm-package.ps1` 还包含原生桥重编与签名流程，但依赖开发机上的 Apotheosis、LLVM、ICU、vcpkg 和证书路径，不是独立克隆后即可运行的一键入口。
 
+## 自动验证范围
+
+GitHub Actions 按上述 Release/ARM 无签名路径构建并检查 APPX 架构与最低版本。当前公开仓库没有跟踪 `_devtest` 测试台，因此 CI 不运行历史控制台测试、原生桥重编、签名、VCLibs 依赖核验或手机交互测试；这些仍是发行前和真机验收项，不能由构建成功代替。
+
 ## 获取与限制
 
 从 [GitHub Releases](https://github.com/WPBase-MobileCore/NovReader-UWP/releases) 获取安装 ZIP，信任其中的公开开发证书，并安装所需 **ARM** 框架依赖后再安装主包。不要使用缺少手机运行时依赖的 Debug 包替代 Release ARM 包。
@@ -58,6 +64,8 @@ $msbuild = 'C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\MSBuil
 浏览书源、阅读小说或漫画，并管理书架和阅读设置。
 
 - [贡献指南](CONTRIBUTING.md)
+- [安全报告](SECURITY.md)
+- [变更日志](CHANGELOG.md)
 - [MobileCore 开放 API 与客户端指南](https://github.com/WPBase-MobileCore/MobileCore-Docs-Public)
 
 ## 许可证
