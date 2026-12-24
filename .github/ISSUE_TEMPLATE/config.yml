@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/WPBase-MobileCore/NovReader-UWP/security/advisories/new
+    about: Report security issues privately; do not open a public issue.
+  - name: Developer documentation
+    url: https://github.com/WPBase-MobileCore/MobileCore-Docs-Public
+    about: Public API, OAuth and client integration reference.
