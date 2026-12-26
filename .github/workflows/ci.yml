@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   uwp:
-    uses: WPBase-MobileCore/.github/.github/workflows/uwp-ci.yml@8ac6966b172b4ca31c871203d3567fe861ccb272
+    uses: WPBase-MobileCore/.github/.github/workflows/uwp-ci.yml@39af0970e6da9e59f364f60a43734b26b0b9ac8d
     with:
       project: NovReader/NovReader.csproj
       expected-min-version: 10.0.10240.0
