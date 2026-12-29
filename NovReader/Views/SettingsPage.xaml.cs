@@ -96,7 +96,7 @@ namespace NovReader.Views
             if (await Dialogs.ConfirmAsync("开启阅读活动？",
                 "书名和活动时间" + (source ? "以及可识别的公开书源标识" : "") +
                 (index == 1 ? "将对好友可见。" : index == 2 ? "将公开显示。" : "将仅自己可见。") +
-                "此范围适用于该账号的 NovReader 活动。", "确认"))
+                "此范围适用于该账号的 MobileCore Read 活动。", "确认"))
                 await Mega.ReadingActivity.EnableAsync(audience, source);
         }
 

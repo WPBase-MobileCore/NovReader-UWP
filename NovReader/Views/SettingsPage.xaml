@@ -173,7 +173,7 @@
 
             <!-- ==================== 关于 ==================== -->
             <TextBlock Text="关于" Style="{StaticResource SectionTextStyle}"/>
-            <TextBlock Text="NovReader" Style="{StaticResource BodyTextStyle}" FontWeight="SemiBold"/>
+            <TextBlock Text="MobileCore Read" Style="{StaticResource BodyTextStyle}" FontWeight="SemiBold"/>
             <Button Content="重新打开初始设置" Style="{StaticResource SecondaryButtonStyle}" Margin="0,8,0,0"
                     HorizontalAlignment="Stretch" Click="OpenSetup"/>
             <Button Content="个性磁贴" Click="ChoosePersonalTile" Margin="0,6,0,6" />

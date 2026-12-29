@@ -48,7 +48,7 @@ namespace NovReader.Mega
             try
             {
                 if (_pending == null) return;
-                args.Request.Data.Properties.Title = "NovReader · 分享书籍";
+                args.Request.Data.Properties.Title = "MobileCore Read · 分享书籍";
                 args.Request.Data.SetText(_pending);
             }
             finally { Cancel(); }

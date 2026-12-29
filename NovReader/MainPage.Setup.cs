@@ -18,7 +18,7 @@ namespace NovReader
         internal void OpenSetup(bool manual)
         {
             if (_setup?.IsOpen == true || (!manual && _openingLink)) return;
-            _setup = SetupPage.Show(SetupHost, "NovReader", ReaderPreferences, AccountOptions, manual);
+            _setup = SetupPage.Show(SetupHost, "MobileCore Read", ReaderPreferences, AccountOptions, manual);
             if (_setup == null) return;
             HeaderBar.Visibility = ShellSplit.Visibility = Visibility.Collapsed;
             UpdateBackButton(true);

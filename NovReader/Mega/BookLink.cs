@@ -61,7 +61,7 @@ namespace NovReader.Mega
             author = SafeTitle(author);
             if (sourceId != null && PublicSources.Resolve(sourceId) == null) throw new ArgumentException("Unknown source.");
             return "《" + title + "》" + (author == null ? "" : " · " + author) +
-                "\n使用 NovReader 搜索书籍\nnovreader://search?title=" + Uri.EscapeDataString(title) +
+                "\n使用 MobileCore Read 搜索书籍\nnovreader://search?title=" + Uri.EscapeDataString(title) +
                 (sourceId == null ? "" : "&source_id=" + sourceId);
         }
     }

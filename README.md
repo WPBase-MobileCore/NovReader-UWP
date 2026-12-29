@@ -1,4 +1,8 @@
-# NovReader
+# MobileCore Read
+
+1.0.12.11 将 NovReader 更名为 MobileCore Read。应用列表、磁贴、首次设置、书架、设置页与分享文案使用新名称。保留原包标识、签名、novreader:// 协议和本地数据路径。支持 ARM32 和 x86，最低系统为 Windows 10 版本 1607（14393）。
+
+## 历史版本
 
 [1.0.12.9 · MobileCore R2 发布说明与安装包校验](R2-RELEASE.md)
 
